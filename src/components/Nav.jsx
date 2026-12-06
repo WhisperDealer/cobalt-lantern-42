@@ -4,6 +4,7 @@ import { MEDIA, ORG } from '../data/org.js';
 
 const LINKS = [
   ['#about', 'About'],
+  ['#recruit', 'Joining'],
   ['#path', 'The path'],
   ['#operations', 'Operations'],
   ['#book-of-blood', 'Book of Blood'],

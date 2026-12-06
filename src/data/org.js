@@ -114,26 +114,41 @@ export const PATH = [
   },
 ];
 
-export const CHANNELS = [
+// The two standards, from wgat-blue-red-channels.txt; the Knight list adds the four things
+// skill-progression.txt says set a Knight apart from a Cracked player.
+export const STANDARDS = [
   {
     side: 'legion',
-    name: 'Blue channels',
-    who: 'Legion standards',
+    channel: 'Blue channels',
+    title: 'What the Legion expects',
     points: [
-      'Working towards standard skill in your main discipline',
-      'After-action briefings to work on points of improvement',
-      'Comms split between disciplines',
+      'You are working towards standard skill in your main discipline.',
+      'After-action briefings to work on points of improvement.',
+      'Comms split between disciplines.',
     ],
   },
   {
     side: 'knight',
-    name: 'Red channels',
-    who: 'Knight standards',
+    channel: 'Red channels',
+    title: 'What the Knights expect',
     points: [
-      'You know when the meta is necessary',
-      'Direct, instant feedback',
-      'Comms combined across disciplines',
+      'You know when the meta is necessary.',
+      'Direct, instant feedback, given and taken on the spot.',
+      'Consistently great comms, combined across disciplines.',
+      'You play for the team: rez the downed teammate before you chase the 3-piece.',
+      'Accountability.',
     ],
+  },
+];
+
+// What happens after someone applies, from skill-progression.txt.
+export const JOINING = [
+  { label: 'Apply', text: 'Join the Discord and apply through it, or apply on the RSI org page.' },
+  { label: 'Conscript · LM9', text: 'Everyone starts here. Play with the org and get to know the people around you.' },
+  { label: 'Monthly review', text: 'Every month, members are reviewed for cultural fit: how you play with the people around you.' },
+  {
+    label: 'Legionnaire · LM7',
+    text: 'Deemed a fit, you become a full member of the BlightVeil Legion and pick your main discipline. There is no fixed timeline.',
   },
 ];
 

@@ -1,20 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import Nav, { LockIcon } from '../components/Nav.jsx';
 import { EncounterPlayer, LoopVideo, Reveal } from '../components/media.jsx';
 import {
-  CHANNELS,
   DISCIPLINES,
   DISTINCTION,
   ENCOUNTERS,
   EVENT_TYPES,
   FAQ,
+  JOINING,
   LOOKING_FOR,
   MEDIA,
   ORG,
   PATH,
   PILLARS,
   SCHEDULE,
+  STANDARDS,
 } from '../data/org.js';
 import '../styles/landing.css';
 
@@ -69,16 +70,34 @@ function Hero() {
   );
 }
 
+// The pillars cycle on their own while the section is on screen. The progress bar's CSS animation
+// is the timer: when it ends, the next pillar becomes active. Scrolling away, hovering or focusing the
+// list pauses it (CSS, in landing.css), and choosing a pillar stops the cycle for good. Reduced motion turns the bar, and so the cycle, off.
 function About() {
   const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [chosen, setChosen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.35 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+
+  const choose = (i) => {
+    setActive(i);
+    setChosen(true);
+  };
+
   return (
     <section id="about" className="section wrap">
       <SectionHead index="01" label="Doctrine" title="What we stand for">
         We fight hard targets and well-defended objectives, and we use whatever works to win. No roleplay here, and
         full respect for those who do.
       </SectionHead>
-      <Reveal className="pillars">
-        <ol className="pillars__list">
+      <Reveal className={`pillars${inView ? '' : ' is-held'}`}>
+        <ol ref={ref} className="pillars__list">
           {PILLARS.map((p, i) => (
             <li key={p.title}>
               <button
@@ -87,13 +106,20 @@ function About() {
                 aria-pressed={active === i}
                 onMouseEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
-                onClick={() => setActive(i)}
+                onClick={() => choose(i)}
               >
                 <span className="pillar__n">0{i + 1}</span>
                 <span className="pillar__body">
                   <strong>{p.title}</strong>
                   <span>{p.text}</span>
                 </span>
+                {active === i && !chosen && (
+                  <span
+                    className="pillar__timer"
+                    aria-hidden="true"
+                    onAnimationEnd={() => setActive((i + 1) % PILLARS.length)}
+                  />
+                )}
               </button>
             </li>
           ))}
@@ -108,20 +134,63 @@ function About() {
           </span>
         </div>
       </Reveal>
+    </section>
+  );
+}
 
-      <Reveal className="want">
-        <div className="want__text">
-          <h3>What we look for</h3>
-          <p>
-            Skill can be trained. Fit can’t. Every new member is reviewed month by month on how they play with the
-            people around them.
+function Recruit() {
+  return (
+    <section id="recruit" className="section wrap">
+      <SectionHead index="02" label="Recruitment" title="What we look for">
+        Skill can be trained. Fit can’t. Every new member is reviewed month by month on how they play with the people
+        around them.
+      </SectionHead>
+
+      <Reveal as="ul" className="want__list">
+        {LOOKING_FOR.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </Reveal>
+
+      <div className="standards">
+        <Reveal className="standards__text">
+          <h3>Two standards, one org</h3>
+          <p className="muted">
+            BlightVeil runs everything from ultra-competitive to casually competitive play, because what people want
+            changes day to day. Every channel and event in the Discord is marked blue or red, and the one you are in
+            sets the standard you are held to.
           </p>
-        </div>
-        <ul className="want__list">
-          {LOOKING_FOR.map((t) => (
-            <li key={t}>{t}</li>
+          <p className="note">
+            Either way, every game is held to BlightVeil’s basic combat comms, plays to win, and uses the meta.
+          </p>
+        </Reveal>
+        {STANDARDS.map((s) => (
+          <Reveal key={s.side} className={`card standard standard--${s.side}`}>
+            <span className={`tag tag--${s.side}`}>{s.channel}</span>
+            <h4>{s.title}</h4>
+            <ul>
+              {s.points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </Reveal>
+        ))}
+      </div>
+
+      <Reveal className="joining">
+        <h3>After you apply</h3>
+        <ol className="joining__steps">
+          {JOINING.map((s, i) => (
+            <li key={s.label}>
+              <span className="joining__n">{String(i + 1).padStart(2, '0')}</span>
+              <h4>{s.label}</h4>
+              <p>{s.text}</p>
+            </li>
           ))}
-        </ul>
+        </ol>
+        <a href="#path" className="joining__next">
+          From there, the path to Knight ↓
+        </a>
       </Reveal>
     </section>
   );
@@ -131,7 +200,7 @@ function Path() {
   return (
     <section id="path" className="section section--band">
       <div className="wrap">
-        <SectionHead index="02" label="Progression" title="From Conscript to Knight">
+        <SectionHead index="03" label="Progression" title="From Conscript to Knight">
           Two bodies, one org. The Legion is where everyone starts and where most stay. The Knights are the few who
           take the competitive side seriously and are first to represent BlightVeil in structured small-scale fights.
         </SectionHead>
@@ -154,49 +223,28 @@ function Path() {
               Past Legionnaire you name a main discipline. Specializations break each one into roles with their own
               training and a practical bar to pass.
             </p>
-            <ul className="disciplines">
-              {DISCIPLINES.map((d) => (
-                <li key={d.name} className="card">
-                  <span className="tag tag--muted">{d.kind}</span>
-                  <h4>{d.name}</h4>
-                  <p>{d.text}</p>
-                  {d.specs.length > 0 && (
-                    <span className="specs">
-                      {d.specs.map((s) => (
-                        <span key={s} className="tag">
-                          {s}
-                        </span>
-                      ))}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
             <p className="note">
               Hold specializations across disciplines and you are a Multispecialist. Some combinations unlock roles of
               their own: Helmsman needs Brawler from Pilot and ATG from Crewman.
             </p>
           </Reveal>
-
-          <Reveal className="split__col">
-            <h3>Blue and red</h3>
-            <p className="muted">
-              Every channel and event in the Discord is marked blue or red. The one you join sets the standard you are
-              held to. Both play to win.
-            </p>
-            <div className="channels">
-              {CHANNELS.map((c) => (
-                <div key={c.name} className={`card channel channel--${c.side}`}>
-                  <span className={`tag tag--${c.side}`}>{c.who}</span>
-                  <h4>{c.name}</h4>
-                  <ul>
-                    {c.points.map((p) => (
-                      <li key={p}>{p}</li>
+          <Reveal as="ul" className="disciplines">
+            {DISCIPLINES.map((d) => (
+              <li key={d.name} className="card">
+                <span className="tag tag--muted">{d.kind}</span>
+                <h4>{d.name}</h4>
+                <p>{d.text}</p>
+                {d.specs.length > 0 && (
+                  <span className="specs">
+                    {d.specs.map((s) => (
+                      <span key={s} className="tag">
+                        {s}
+                      </span>
                     ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+                  </span>
+                )}
+              </li>
+            ))}
           </Reveal>
         </div>
       </div>
@@ -207,7 +255,7 @@ function Path() {
 function Operations() {
   return (
     <section id="operations" className="section wrap">
-      <SectionHead index="03" label="Operations" title="What we run">
+      <SectionHead index="04" label="Operations" title="What we run">
         From a casual night of missions to fifty-a-side wargames. Events usually last between an hour and a half and
         four hours.
       </SectionHead>
@@ -255,7 +303,7 @@ function BookOfBlood() {
   return (
     <section id="book-of-blood" className="section section--blood">
       <div className="wrap">
-        <SectionHead index="04" label="Combat encounters" title="The Book of Blood">
+        <SectionHead index="05" label="Combat encounters" title="The Book of Blood">
           Where we catalogue our battles and encounters with other groups. Pick an entry to watch it.
         </SectionHead>
         <Reveal className="book">
@@ -309,7 +357,7 @@ function BookOfBlood() {
 function Faq() {
   return (
     <section id="faq" className="section wrap">
-      <SectionHead index="05" label="Field manual" title="Questions we get asked" />
+      <SectionHead index="06" label="Field manual" title="Questions we get asked" />
       <Reveal className="faq">
         {FAQ.map((f) => (
           <details key={f.q} name="faq">
@@ -424,6 +472,7 @@ export default function Landing() {
       <main>
         <Hero />
         <About />
+        <Recruit />
         <Path />
         <Operations />
         <BookOfBlood />

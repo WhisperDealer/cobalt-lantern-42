@@ -396,6 +396,33 @@
   color: var(--text-primary);
 }
 
+/* Auto-advance timer: a bar along the active pillar's bottom edge. Its animation end advances the cycle. */
+.pillar__timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand-crimson-hover);
+  transform-origin: left;
+  animation: pillar-timer 7s linear forwards;
+}
+
+.pillars.is-held .pillar__timer,
+.pillars__list:hover .pillar__timer,
+.pillars__list:focus-within .pillar__timer {
+  animation-play-state: paused;
+}
+
+@keyframes pillar-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .pillars__screen {
   aspect-ratio: 16 / 9;
 }
@@ -431,28 +458,12 @@
   text-transform: uppercase;
 }
 
-.want {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(24px, 4vw, 56px);
-  margin-top: clamp(56px, 8vw, 96px);
-}
-
-.want h3 {
-  margin-bottom: 12px;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  text-transform: uppercase;
-}
-
-.want__text p {
-  max-width: 40ch;
-  color: var(--text-secondary);
-}
-
+/* ---------- Recruitment ---------- */
 .want__list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
+  margin-bottom: clamp(56px, 8vw, 96px);
   border: 1px solid var(--border-subtle);
   background: var(--border-subtle);
 }
@@ -475,20 +486,143 @@
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-@media (max-width: 900px) {
-  .pillars,
-  .want {
+/* Explanation, then the Legion card, then the Knight card */
+.standards {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3.5fr) minmax(0, 3.5fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.standards__text {
+  padding-right: clamp(0px, 2vw, 24px);
+}
+
+.standards__text h3,
+.joining h3 {
+  margin-bottom: 10px;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  text-transform: uppercase;
+}
+
+.standard {
+  height: 100%;
+}
+
+.joining {
+  margin-top: clamp(56px, 8vw, 96px);
+}
+
+.joining h3 {
+  margin-bottom: 24px;
+}
+
+/* Legion blue: these steps are all on the Legion side of the path */
+.joining__steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.joining__steps li {
+  padding-top: 16px;
+  border-top: 2px solid var(--info-border);
+}
+
+.joining__steps li:last-child {
+  border-top-color: var(--info);
+}
+
+.joining__n {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  color: var(--info);
+}
+
+.joining__steps h4 {
+  margin-bottom: 6px;
+  font-size: 1.375rem;
+  text-transform: uppercase;
+}
+
+.joining__steps p {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.joining__next {
+  display: inline-block;
+  margin-top: 28px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.joining__next:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1020px) {
+  .want__list,
+  .joining__steps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .standards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .standards__text {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .want__list,
+  .joining__steps,
+  .standards {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .pillars {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stacked: the screen sticks under the nav while the list scrolls beneath it, so a tapped pillar's
+     clip is always in view. Only the active pillar shows its text, which keeps the list short. */
+  .pillars {
+    align-items: start;
+    gap: 0;
   }
 
   .pillars__screen {
     order: -1;
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 3;
+    margin-bottom: 8px;
+    box-shadow: 0 12px 24px rgba(8, 9, 12, 0.9);
   }
-}
 
-@media (max-width: 560px) {
-  .want__list {
-    grid-template-columns: 1fr;
+  .pillar {
+    padding-block: 14px;
+  }
+
+  .pillar__body strong {
+    font-size: 1.375rem;
+  }
+
+  .pillar:not(.is-active) .pillar__body > span {
+    display: none;
   }
 }
 
@@ -594,7 +728,8 @@
 
 .split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  align-items: start;
   gap: clamp(32px, 5vw, 72px);
 }
 
@@ -608,15 +743,14 @@
   margin-bottom: 24px;
 }
 
-.disciplines,
-.channels {
+.disciplines {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
 
 .disciplines .card,
-.channel {
+.standard {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -625,7 +759,7 @@
 }
 
 .disciplines h4,
-.channel h4 {
+.standard h4 {
   font-size: 1.5rem;
   text-transform: uppercase;
 }
@@ -650,15 +784,15 @@
   font-size: 0.9375rem;
 }
 
-.channel--legion {
+.standard--legion {
   border-top: 2px solid var(--info);
 }
 
-.channel--knight {
+.standard--knight {
   border-top: 2px solid var(--brand-crimson-hover);
 }
 
-.channel ul {
+.standard ul {
   display: grid;
   gap: 8px;
   margin-top: 6px;
@@ -667,12 +801,12 @@
   line-height: 1.45;
 }
 
-.channel li {
+.standard li {
   padding-left: 16px;
   position: relative;
 }
 
-.channel li::before {
+.standard li::before {
   content: '';
   position: absolute;
   left: 0;
@@ -689,8 +823,7 @@
 }
 
 @media (max-width: 520px) {
-  .disciplines,
-  .channels {
+  .disciplines {
     grid-template-columns: 1fr;
   }
 }
@@ -1224,5 +1357,10 @@
   .hero__inner > *,
   .hero__facts {
     animation: none;
+  }
+
+  /* No timer animation means no animationend, so the pillars stay put. */
+  .pillar__timer {
+    display: none;
   }
 }

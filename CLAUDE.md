@@ -27,7 +27,7 @@ Unknown paths fall back to the landing page. `/members` is a client-side route, 
 
 ### Content lives in one data file
 
-All copy and structured content for the landing page is in `src/data/org.js` (org facts and links, pillars, progression path, disciplines, event types, schedule, Book of Blood encounters, FAQ). Components only lay it out. To change wording or add an entry, edit that file, not the JSX.
+All copy and structured content for the landing page is in `src/data/org.js` (org facts and links, pillars, what we look for, the blue/red standards, joining steps, progression path, disciplines, event types, schedule, Book of Blood encounters, FAQ). Components only lay it out. To change wording or add an entry, edit that file, not the JSX.
 
 Book of Blood entries (`ENCOUNTERS`) are either `youtube` (id + `start` seconds, played in a click-to-load nocookie embed) or `video` (a local file in `public/media/`). Each needs a `poster` in `public/media/`.
 
