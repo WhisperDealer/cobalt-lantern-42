@@ -63,54 +63,97 @@ export const DISCIPLINES = [
 ];
 
 // The path from first day to Knight. `side` picks the Legion (blue) or Knight (red) colour.
+// `text` is the one-liner on the track; `detail` is what opens when a step is selected.
+// Sources: skill-progression.txt and how-do-I-join-the-knights.txt.
 export const PATH = [
   {
     side: 'legion',
     rank: 'LM9',
     title: 'Conscript',
     text: 'Everyone joins here. Members are reviewed every month for cultural fit.',
+    detail: [
+      'Everyone joins BlightVeil at LM9.',
+      'Every month, members are reviewed for cultural fit.',
+      'Deemed a fit, you progress to Legionnaire. There is no fixed timeline.',
+    ],
   },
   {
     side: 'legion',
     rank: 'LM7',
     title: 'Legionnaire',
     text: 'A full member of the BlightVeil Legion. You pick your main discipline.',
+    detail: [
+      'A full member of the BlightVeil Legion.',
+      'Designate your main discipline: Pilot, Infantry, Crewman or Support. You need one to rank up past LM7.',
+    ],
   },
   {
     side: 'legion',
     rank: 'LM5',
     title: 'Standards',
     text: 'Perform to your discipline’s standards consistently. Ranks above this mean performing beyond them.',
+    detail: [
+      'Every discipline has standards: the basic knowledge everyone in it is expected to know. Infantry’s BIP is one example.',
+      'Perform to them consistently and you rank up to LM5.',
+      'Ranking up beyond LM5 means consistently performing above the standards.',
+    ],
   },
   {
     side: 'legion',
     rank: 'SPEC',
     title: 'Specialist',
     text: 'Pass the practical bar for a specialization, attested by a qualified member who has seen you do it under pressure.',
+    detail: [
+      'Specializations break a discipline into roles, like Striker for pilots flying interceptor-tuned ships. Each has its own trainings and documents.',
+      'To pass the bar, play the role with BlightVeil until a qualified member can attest that you perform all of its concepts in difficult situations, regularly.',
+      'None are mandatory, but versatility is valued: not every location suits LRS, so holding CQB as well makes you more useful.',
+      'Combat specializations are required for the most competitive parts of the org.',
+    ],
   },
   {
     side: 'legion',
     rank: 'CRKD',
     title: 'Cracked',
     text: 'Hold both chosen specializations of a combat discipline, then pass a test of mechanical skill.',
+    stop: 'Many stop here, and that’s fine.',
+    detail: [
+      'Only the combat disciplines, Pilot and Infantry, have a Cracked role.',
+      'Pilots: hold Striker and Brawler, then show you can beat another Cracked pilot at least half the time. You submit two unlisted videos covering ten or more duels, and the best pilots review them and vote. If a vote fails, you should get feedback.',
+      'Infantry: hold CQB and LRS, then show the Infantry Knight leads your mechanical skill, on stream or video.',
+      'If you have great aim or win your 1v1s but the Knight requirements feel like a lot, this is a good place to stop. You are here to have fun, and that doesn’t only come from winning.',
+    ],
   },
   {
     side: 'knight',
     rank: 'KM8',
     title: 'Squire',
     text: 'Cracked in a discipline and sponsored by a senior Knight. A 30-day trial where you learn the job on the job.',
+    detail: [
+      'Be Cracked in Pilot or Infantry, then ask a senior Knight to sponsor you.',
+      'Sponsorship is a 30-day trial where you learn on the job. Your sponsor drills in the teamwork and how to make it work.',
+      'It is also your chance to feel how Knights are treated.',
+    ],
   },
   {
     side: 'knight',
     rank: 'KM7',
     title: 'Knight',
     text: 'After 30 days the Knights discuss and vote. Pass, and you are one of them.',
+    detail: [
+      'When the 30 days are up, all the Knights discuss and vote on whether they want you as a fellow Knight.',
+      'What sets a Knight apart from a Cracked player is teamwork: consistently great comms, playing for the team, and accountability.',
+      'Knights are the first to represent BlightVeil in structured small-scale fights.',
+    ],
   },
   {
     side: 'knight',
     rank: 'KM3+',
     title: 'The Epitome',
     text: 'Reserved for Knights who are Cracked in both combat disciplines.',
+    detail: [
+      'Past Knight, promotion comes from doing more Knight work, the Knight way.',
+      'KM3 and above can only be granted to Knights who are Cracked in both Pilot and Infantry.',
+    ],
   },
 ];
 

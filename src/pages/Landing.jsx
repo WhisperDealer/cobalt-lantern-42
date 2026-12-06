@@ -196,7 +196,25 @@ function Recruit() {
   );
 }
 
+function StepDetail({ step, className }) {
+  return (
+    <div className={`step-detail step-detail--${step.side} ${className}`}>
+      <span className="step-detail__rank">
+        {step.rank} · {step.title}
+      </span>
+      <ul>
+        {step.detail.map((d) => (
+          <li key={d}>{d}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Selecting a step opens its full requirements: in a panel under the track on wide screens, and
+// inline under the step when the track runs vertically. CSS shows one or the other.
 function Path() {
+  const [open, setOpen] = useState(0);
   return (
     <section id="path" className="section section--band">
       <div className="wrap">
@@ -205,15 +223,28 @@ function Path() {
           take the competitive side seriously and are first to represent BlightVeil in structured small-scale fights.
         </SectionHead>
 
-        <Reveal as="ol" className="path">
-          {PATH.map((s) => (
-            <li key={s.title} className={`step step--${s.side}`}>
-              <span className="step__rank">{s.rank}</span>
-              <span className="step__node" aria-hidden="true" />
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
+        <Reveal className="pathway">
+          <ol className="path">
+            {PATH.map((s, i) => (
+              <li
+                key={s.title}
+                className={`step step--${s.side}${open === i ? ' is-open' : ''}`}
+                style={{ '--i': i }}
+              >
+                <span className="step__rank">{s.rank}</span>
+                <span className="step__node" aria-hidden="true" />
+                <h3>
+                  <button type="button" className="step__btn" aria-expanded={open === i} onClick={() => setOpen(i)}>
+                    {s.title}
+                  </button>
+                </h3>
+                <p>{s.text}</p>
+                {s.stop && <span className="step__stop">{s.stop}</span>}
+                {open === i && <StepDetail step={s} className="step-detail--inline" />}
+              </li>
+            ))}
+          </ol>
+          <StepDetail step={PATH[open]} className="step-detail--panel" />
         </Reveal>
 
         <div className="split">
