@@ -26,6 +26,8 @@ export function Panel({ icon, title, to, state, href, goLabel, className = '', b
         </header>
       )}
       <div className={`panel__body ${bodyClass}`}>{children}</div>
+      {/* The scanlines over the panel. */}
+      <span className="panel__fx" aria-hidden="true" />
     </section>
   );
 }

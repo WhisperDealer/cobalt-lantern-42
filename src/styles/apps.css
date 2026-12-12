@@ -124,6 +124,7 @@
 
 /* A 16:9 screen that never grows taller than half the viewport */
 .screen {
+  position: relative;
   flex: none;
   width: min(100%, 56vh * 16 / 9);
   aspect-ratio: 16 / 9;
@@ -133,6 +134,40 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Footage shown in a panel is projected too: scanlines cut into it (the frame behind is black) and a
+   glow around it. Not the Book of Blood player once it is playing; that is watched, not looked at. */
+.screen {
+  box-shadow: 0 0 2rem -0.6rem var(--holo-glow);
+}
+
+.screen > video,
+.player__poster img {
+  mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0, 0, 0, 0.55) 2px 3px);
+}
+
+/* A wash of the interface's crimson over the footage. */
+.screen__tint,
+.player__poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--brand-crimson-vivid);
+  mix-blend-mode: color;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+/* Readouts and other lit values */
+.readout b,
+.rows b,
+.rung__rank,
+.rung__title,
+.levels b,
+.steps__n,
+.entry__n {
+  text-shadow: 0 0 0.7em currentColor;
 }
 
 /* Home */

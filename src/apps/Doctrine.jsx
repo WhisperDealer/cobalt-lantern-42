@@ -25,6 +25,7 @@ export default function Doctrine() {
       >
         <div className="screen frame">
           <LoopVideo key={p.clip} name={p.clip} />
+          <span className="screen__tint" aria-hidden="true" />
         </div>
         <div className="read">
           <h3>{p.title}</h3>
