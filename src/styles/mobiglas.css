@@ -169,6 +169,15 @@
   scrollbar-color: var(--holo-line) transparent;
 }
 
+/* An app opening. As in the game, the screen blanks for an instant, then the new app appears small in
+   the middle of the view and grows out to fill it, its panels flickering on as it comes. This is the
+   app as a whole growing; each panel adds its own smaller grow and flicker (panel-in, below). */
+.mg__app > :not(.sr-only, .mg__legal) {
+  transform-origin: 50% 50%;
+  animation: app-grow 0.5s var(--ease) both;
+  animation-delay: calc(var(--boot, 0ms) + 110ms);
+}
+
 /* Panel */
 .panel {
   position: relative;
@@ -178,11 +187,11 @@
   min-width: 0;
   min-height: 0;
   animation: panel-in 0.7s both;
-  animation-delay: calc(var(--boot, 0ms) + var(--i, 0) * 80ms);
+  animation-delay: calc(var(--boot, 0ms) + 110ms + var(--i, 0) * 60ms);
 }
 
-/* During the opening the panels wait for the dock and the emitter. */
-.mg--opening .panel {
+/* During the opening the app waits for the dock and the emitter. */
+.mg--opening {
   --boot: 700ms;
 }
 
@@ -199,7 +208,7 @@
   background: var(--glass);
   box-shadow: 0 0.7rem 1.3rem -0.8rem var(--holo-glow);
   animation: frame-in 0.5s both;
-  animation-delay: calc(var(--boot, 0ms) + var(--i, 0) * 80ms + 200ms);
+  animation-delay: calc(var(--boot, 0ms) + 110ms + var(--i, 0) * 60ms + 220ms);
 }
 
 .panel__head {
@@ -582,11 +591,21 @@
   opacity: 0;
 }
 
-/* A hologram coming on: it flickers into place. */
+@keyframes app-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.36);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+/* A hologram coming on: it flickers as it grows into place. */
 @keyframes panel-in {
   0% {
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: scale(0.78);
   }
   30% {
     opacity: 0.6;
@@ -658,6 +677,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mg__app > :not(.sr-only, .mg__legal) {
+    animation: none;
+  }
+
   .mg__space img,
   .mg__clouds {
     translate: none;
@@ -698,6 +721,11 @@
 
   .mg__app > * + * {
     margin-top: 0.9rem;
+  }
+
+  /* The app is a tall column here: grow from the middle of the screen, not the middle of the column. */
+  .mg__app > :not(.sr-only, .mg__legal) {
+    transform-origin: 50% 38vh;
   }
 
   .lr {

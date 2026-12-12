@@ -60,7 +60,7 @@ Sizes are in `rem`, and the root font size follows the viewport (`html` in `base
 Kept cheap on purpose (an earlier 3D sigil made of many stacked layers lagged badly, so avoid effects that put dozens of elements on their own compositing layer):
 
 - Only `opacity` and `transform` animate, all in CSS keyframes and transitions driven by the shell's phase class (`mg--space`, `mg--arm`, `mg--opening`, `mg--open`). There is no `backdrop-filter`.
-- Each `Panel` flickers in with a stagger set by its `i` prop; the app viewport is keyed by path, so this replays when an app opens.
+- An app opens the way it does in the game: the view blanks for an instant, then the app appears small in the middle and grows out to fill the view (`app-grow` on the app's root element), while each `Panel` adds its own smaller grow and flicker, staggered by its `i` prop. The app viewport is keyed by path, so this replays whenever an app opens.
 - The sigil on Home is a spinning hologram (`Sigil` in `Home.jsx`, `.holo` in `apps.css`): the flat mark stacked nine times along its depth inside one rotating box. Nine is deliberate; do not raise it much. The scanlines, glow and flicker sit on the outer box, which does not turn.
 - The only 3D is a small `rotateY` on Home's outer columns and on `ListReader`'s list.
 - The background is two layers, the nebula and the blurred cloud copy blended over it. Each drifts slowly on its own keyframes and shifts against the pointer by a different amount (the `--px` / `--py` variables `MobiGlas.jsx` sets on `.mg__space`), which gives the depth.
