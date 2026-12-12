@@ -21,6 +21,75 @@ export const ORG = {
   ],
 };
 
+// The mobiGlas apps: one per route, in dock order. `label` is the dock button, `title` the page heading,
+// `lead` the app's intro line.
+export const APPS = [
+  { id: 'home', path: '/', label: 'Home', title: 'Home' },
+  {
+    id: 'doctrine',
+    path: '/doctrine',
+    label: 'Doctrine',
+    title: 'What we stand for',
+    lead: 'We fight hard targets and well-defended objectives, and we use whatever works to win. No roleplay here, and full respect for those who do.',
+  },
+  {
+    id: 'joining',
+    path: '/joining',
+    label: 'Joining',
+    title: 'What we look for',
+    lead: 'Skill can be trained. Fit can’t. Every new member is reviewed month by month on how they play with the people around them.',
+  },
+  {
+    id: 'path',
+    path: '/path',
+    label: 'Path',
+    title: 'From Conscript to Knight',
+    lead: 'Two bodies, one org. The Legion is where everyone starts and where most stay. The Knights are the few who take the competitive side seriously and are first to represent BlightVeil in structured small-scale fights.',
+  },
+  {
+    id: 'operations',
+    path: '/operations',
+    label: 'Ops',
+    title: 'What we run',
+    lead: 'From a casual night of missions to fifty-a-side wargames. Events usually last between an hour and a half and four hours.',
+  },
+  {
+    id: 'blood',
+    path: '/book-of-blood',
+    label: 'Blood',
+    title: 'The Book of Blood',
+    lead: 'Where we catalogue our battles and encounters with other groups. Pick an entry to watch it.',
+  },
+  { id: 'faq', path: '/faq', label: 'Manual', title: 'Questions we get asked' },
+  {
+    id: 'support',
+    path: '/support',
+    label: 'Support',
+    title: 'Help us show the fights',
+    lead: 'Patreon and Ko-fi pay for professional video and graphics on the BlightVeil channel. Earnings and spending are reported to members every quarter. No one is obliged: your time playing with us is what we value most.',
+  },
+  { id: 'members', path: '/members', label: 'Members', title: 'Members area' },
+];
+
+export const app = (id) => APPS.find((a) => a.id === id);
+
+// Shorter passages the apps show around the lists below.
+export const COPY = {
+  enlist: 'Apply through the Discord. You join as a Conscript, and the rest is up to you.',
+  standards: [
+    'BlightVeil runs everything from ultra-competitive to casually competitive play, because what people want changes day to day. Every channel and event in the Discord is marked blue or red, and the one you are in sets the standard you are held to.',
+    'Either way, every game is held to BlightVeil’s basic combat comms, plays to win, and uses the meta.',
+  ],
+  disciplines: [
+    'Past Legionnaire you name a main discipline. Specializations break each one into roles with their own training and a practical bar to pass.',
+    'Hold specializations across disciplines and you are a Multispecialist. Some combinations unlock roles of their own: Helmsman needs Brawler from Pilot and ATG from Crewman.',
+  ],
+  schedule: 'Usual start times, US Eastern. The live calendar is in the Discord.',
+  split: 'Everyone who wants a share of an operation’s profits gets an equal one.',
+  pending: ['More entries to come', 'Battle reports are being moved over from the Discord.'],
+  legal: 'An unofficial Star Citizen fan site, not affiliated with the Cloud Imperium group of companies. Star Citizen® and Roberts Space Industries® are trademarks of their respective owners.',
+};
+
 export const PILLARS = [
   {
     title: 'Meta, not roleplay',

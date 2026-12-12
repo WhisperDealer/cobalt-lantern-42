@@ -24,6 +24,14 @@
   --info-tint: rgba(56, 189, 248, 0.12);
   --info-border: rgba(56, 189, 248, 0.35);
 
+  /* The mobiGlas hologram, in the brand crimson. Lines and glow for panel frames, glass for their fill. */
+  --holo: #fb7185;
+  --holo-line: rgba(217, 46, 91, 0.5);
+  --holo-faint: rgba(217, 46, 91, 0.2);
+  --holo-glow: rgba(217, 46, 91, 0.45);
+  --glass: rgba(11, 12, 18, 0.66);
+  --glass-tile: rgba(6, 7, 10, 0.62);
+
   --font-display: 'Rajdhani', sans-serif;
   --font-body: 'Barlow', sans-serif;
   --font-mono: 'Share Tech Mono', monospace;
@@ -31,7 +39,6 @@
   --radius-sm: 4px;
   --wrap: 1240px;
   --gutter: clamp(20px, 4vw, 48px);
-  --nav-h: 68px;
   --cut: 10px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -44,13 +51,17 @@
   box-sizing: border-box;
 }
 
+/* The page never scrolls: the mobiGlas fills the viewport and apps scroll inside their panels. The root
+   size follows the viewport so the whole interface scales with the screen, as the game's does. */
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--nav-h) + 16px);
+  height: 100%;
+  font-size: clamp(14px, 0.55vw + 0.5vh, 19px);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
+  height: 100%;
+  overflow: hidden;
   margin: 0;
   background-color: var(--bg-void);
   background-image: radial-gradient(circle at 50% -20%, rgba(155, 27, 59, 0.22), transparent 60%);
@@ -338,17 +349,6 @@ button {
   border-top: 0;
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
-}
-
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
-}
-
 /* Subpage header, as the brand guide specifies it */
 .page-header {
   display: flex;
@@ -370,21 +370,7 @@ button {
   font-size: 0.9rem;
 }
 
-.lock {
-  flex: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
   .beacon {
     animation: none;
   }

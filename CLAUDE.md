@@ -12,41 +12,56 @@ There are no tests or linters configured.
 
 ## What this is
 
-The website for BlightVeil [BVL], a Star Citizen PvP org. The MVP goal is to move the org's information out of its Discord onto a public site. A members area with logins and backend integrations (event calendar, quartermaster / member bank, meta loadouts) is planned but has no API yet.
+The website for BlightVeil [BVL], a Star Citizen PvP org. The MVP goal is to move the org's information out of its Discord onto a public site, presented as a mobiGlas (the game's wrist computer) in BlightVeil branding. A members area with logins and backend integrations (event calendar, quartermaster / member bank, meta loadouts) is planned but has no API yet.
 
 ## Architecture
 
 React 19 + Vite single-page app, plain JavaScript (no TypeScript), routed with React Router 7 in data mode (`createBrowserRouter` in `src/main.jsx`; imports come from `react-router` and `react-router/dom`).
 
-| URL | Page component | Notes |
-| --- | --- | --- |
-| `/` | `src/pages/Landing.jsx` | Public page. Each section is a function in this one file. |
-| `/members` | `src/pages/Members.jsx` | Shell only: disabled sign-in and "Not connected" module cards. |
+### The site is a mobiGlas
 
-Unknown paths fall back to the landing page. `/members` is a client-side route, so any static host needs a fallback to `index.html`. `vite.config.js` reads `BASE_PATH` for hosting under a sub-path; the router's `basename` and the `MEDIA` path both follow `import.meta.env.BASE_URL`.
+The whole site is a recreation of Star Citizen's mobiGlas (the in-game wrist computer) in BlightVeil's colours and type. The page never scrolls: a fixed shell fills the viewport, and each page is an "app" opened from the dock at the bottom.
+
+- `src/components/mobiglas/MobiGlas.jsx` is the layout route: the space background, the app viewport (`<Outlet />`) and the dock. It also runs the opening. A first visit to `/` starts on empty space, then the emitter lights, the dock rises and the panels flicker in. Deep links, later visits in the same session (`sessionStorage`) and reduced motion skip straight to the open state.
+- `src/components/mobiglas/Panel.jsx` has `Panel` (header strip, glass body, glowing bottom lip) and `ListReader` (list on the left, the selected entry in a reader on the right), which most apps are built from.
+- `src/components/mobiglas/icons.jsx` holds the line icons. They are drawn for this site; nothing is taken from the game's files.
+- `src/apps/` has one component per app. `APPS` in `src/data/org.js` lists them in dock order with their path, dock label, title and lead; the routes in `src/main.jsx` must match it.
+
+| URL | App | Modelled on |
+| --- | --- | --- |
+| `/` | `Home.jsx` | The game's Home dashboard: three columns of summary panels, each linking to its app |
+| `/doctrine`, `/operations`, `/book-of-blood`, `/faq` | `Doctrine`, `Operations`, `BookOfBlood`, `Faq` | Journal / Contracts (`ListReader`) |
+| `/path` | `Path.jsx` | Reputation: ranks list, requirements, discipline tiles |
+| `/joining` | `Joining.jsx` | Three panels side by side |
+| `/support` | `Support.jsx` | Wallet: one centred card |
+| `/members` | `Members.jsx` | Shell only: disabled sign-in and "Not connected" modules |
+
+Unknown paths render Home. These are client-side routes, so any static host needs a fallback to `index.html` (the Pages workflow copies it to `404.html`). `vite.config.js` reads `BASE_PATH` for hosting under a sub-path; the router's `basename` and the `MEDIA` path both follow `import.meta.env.BASE_URL`.
 
 ### Content lives in one data file
 
-All copy and structured content for the landing page is in `src/data/org.js` (org facts and links, pillars, what we look for, the blue/red standards, joining steps, progression path, disciplines, event types, schedule, Book of Blood encounters, FAQ). Components only lay it out. To change wording or add an entry, edit that file, not the JSX.
+All copy and structured content is in `src/data/org.js` (org facts and links, the app list, pillars, what we look for, the blue/red standards, joining steps, progression path, disciplines, event types, schedule, Book of Blood encounters, FAQ, and the shorter passages in `COPY`). Components only lay it out. To change wording or add an entry, edit that file, not the JSX.
 
 Book of Blood entries (`ENCOUNTERS`) are either `youtube` (id + `start` seconds, played in a click-to-load nocookie embed) or `video` (a local file in `public/media/`). Each needs a `poster` in `public/media/`.
 
 ### Media
 
-`public/media/` holds the sigil (`mark.webp`), the logo lockup (`logo.webp`), and gameplay clips. A looping clip is three files with one base name (`<name>.webm`, `<name>.mp4`, `<name>.webp` poster); `LoopVideo` in `src/components/media.jsx` takes that base name and only plays while on screen and `active`. These assets were copied from the BlightVeil section of zenematics.com, a sister site whose source is at `../zen-site-v1/`.
+`public/media/` holds the sigil (`mark.webp`), the logo lockup (`logo.webp`), the space background (`space.webp` and `space-1280.webp`, one frame of the org's own gameplay capture) and gameplay clips. A looping clip is three files with one base name (`<name>.webm`, `<name>.mp4`, `<name>.webp` poster); `LoopVideo` in `src/components/media.jsx` takes that base name and only plays while on screen and `active`. The clips were copied from the BlightVeil section of zenematics.com, a sister site whose source is at `../zen-site-v1/`.
 
 ### Styles
 
-Plain CSS, no framework. `src/styles/base.css` defines the design tokens and the shared primitives (`.btn`, `.tag`, `.card`, `.frame`, `.eyebrow`, `.reveal`, `.page-header`); `landing.css` and `members.css` are per page and imported by their page component. Fonts are self-hosted through `@fontsource` imports in `src/main.jsx`.
+Plain CSS, no framework. `src/styles/base.css` defines the design tokens (including the `--holo-*` and `--glass*` hologram tokens) and the shared primitives (`.btn`, `.tag`, `.card`, `.frame`, `.eyebrow`, `.page-header`). `mobiglas.css` is the shell, panels, entries, dock and the opening keyframes; `apps.css` is the per-app layout. Fonts are self-hosted through `@fontsource` imports in `src/main.jsx`.
 
-### Scroll effects
+Sizes are in `rem`, and the root font size follows the viewport (`html` in `base.css`), so the whole interface scales with the screen as the game's does. Below 900px wide the panels stack in one scrolling column and the dock becomes a sideways-scrolling strip.
 
-The landing page's motion is tied to the scroll position, modelled on the scroll scenes of zenematics.com. Two mechanisms, both chosen to stay cheap (an earlier 3D sigil made of many stacked layers lagged badly, so avoid effects that put dozens of elements on their own compositing layer):
+### Motion
 
-- **Pinned scenes** (the hero's sigil portal, the Doctrine pillars) use `useScrollScene` in `src/components/scroll.js`: a tall section whose first child is `position: sticky`, and an `update(t)` callback that gets the progress through it. It runs once per frame at most, only while the scene is near the screen, and should only write transforms, opacity, CSS variables or a mask.
-- **Everything else** uses CSS scroll-driven animations (`animation-timeline: view()` and named `view-timeline`s), in the block at the end of `landing.css`. They sit inside `@supports (animation-timeline: view())`; other browsers fall back to the `.reveal` fade-in from `base.css`.
+Kept cheap on purpose (an earlier 3D sigil made of many stacked layers lagged badly, so avoid effects that put dozens of elements on their own compositing layer):
 
-Reduced motion turns all of it off: the scenes render unpinned and static, and the CSS animations are inside `prefers-reduced-motion: no-preference`.
+- Only `opacity` and `transform` animate, all in CSS keyframes and transitions driven by the shell's phase class (`mg--space`, `mg--opening`, `mg--open`). There is no `backdrop-filter`.
+- Each `Panel` flickers in with a stagger set by its `i` prop; the app viewport is keyed by path, so this replays when an app opens.
+- The only 3D is a small `rotateY` on Home's outer columns and on `ListReader`'s list.
+- Reduced motion turns all of it off: no opening, no flicker, no background drift.
 
 ## Brand rules
 
@@ -55,7 +70,8 @@ Reduced motion turns all of it off: the scenes render unpinned and static, and t
 - Dark mode only. No light theme and no theme toggle.
 - Headings in Rajdhani 700, body in Barlow 400/600, system labels and identifiers in Share Tech Mono.
 - Tags and badges have 4px corners. Pill shapes are prohibited.
-- Subpages (everything except the landing page) use the `.page-header` block with a title and optional subtitle, and do not get a brand/logo header bar.
+- Tags and badges aside, the mobiGlas frames (panels, dock, the round open-app button) keep the game's rounded silhouette.
+- The members area uses the `.page-header` block with a title and optional subtitle, and does not get a brand/logo header bar.
 
 ## Source material
 

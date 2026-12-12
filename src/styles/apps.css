@@ -1,0 +1,796 @@
+/* Layouts for the individual apps. The shell and the shared panel pieces are in mobiglas.css. */
+
+/* Shared text pieces */
+.lead {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+}
+
+.note {
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--holo-line);
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.more {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.checks {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.checks li {
+  position: relative;
+  padding-left: 1.3rem;
+  color: var(--text-secondary);
+}
+
+.checks li::before {
+  content: '';
+  position: absolute;
+  top: 0.62em;
+  left: 0.1rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--brand-crimson-hover);
+  rotate: 45deg;
+}
+
+.read {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+  max-width: 75ch;
+}
+
+.read h3 {
+  font-size: 1.7rem;
+  text-transform: uppercase;
+}
+
+.read p {
+  color: var(--text-secondary);
+}
+
+.read p.lead {
+  color: var(--text-primary);
+}
+
+.read--legion .checks li::before {
+  background: var(--info);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.pair--top {
+  align-items: start;
+}
+
+.rows {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 2px solid var(--holo-line);
+  border-radius: 0.3rem;
+  background: var(--glass-tile);
+  font-weight: 600;
+}
+
+.rows b {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--holo);
+}
+
+.readout b {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.readout span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.readout--big b {
+  font-size: 3.4rem;
+  color: var(--holo);
+}
+
+/* A 16:9 screen that never grows taller than half the viewport */
+.screen {
+  flex: none;
+  width: min(100%, 56vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+}
+
+.screen > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Home */
+.home {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1.8fr 1.05fr;
+  gap: 1.3rem;
+  min-height: 34rem;
+  perspective: 110rem;
+}
+
+.home__col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Panels keep their natural height, so on a short screen the app area scrolls instead of clipping them. */
+.home .panel {
+  min-height: auto;
+}
+
+/* The outer columns lean in toward the viewer. */
+.home__col--l {
+  transform: rotateY(6deg);
+  transform-origin: 100% 50%;
+}
+
+.home__col--r {
+  transform: rotateY(-6deg);
+  transform-origin: 0 50%;
+}
+
+.recruit {
+  gap: 0.6rem;
+  padding-block: 1.1rem;
+}
+
+.recruit strong {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.recruit p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.recruit .actions {
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.home .readout {
+  min-height: 5.5rem;
+}
+
+.panel__body.org {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.3fr) 1fr;
+}
+
+.org__stats {
+  display: grid;
+  gap: 0.7rem;
+}
+
+/* Where the game shows the ship hologram: the sigil over two tilted plates. */
+.viewer {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 15rem;
+  overflow: hidden;
+}
+
+.viewer::before,
+.viewer::after {
+  content: '';
+  position: absolute;
+  top: 22%;
+  right: 4%;
+  width: 46%;
+  height: 56%;
+  background: rgba(255, 255, 255, 0.035);
+  rotate: -14deg;
+}
+
+.viewer::after {
+  right: 14%;
+  rotate: 9deg;
+}
+
+.viewer__sigil {
+  position: absolute;
+  top: 9%;
+  right: 12%;
+  z-index: 1;
+  width: auto;
+  height: 82%;
+  filter: drop-shadow(0 0 1.4rem var(--holo-glow));
+}
+
+.viewer__text {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 0.6rem;
+  max-width: 56%;
+}
+
+.viewer h1 {
+  font-size: clamp(1.7rem, 2.7vw, 3.2rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.viewer h1 em {
+  display: block;
+  font-style: normal;
+  color: var(--holo);
+}
+
+.viewer p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.pillar-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.7rem;
+}
+
+.pillar-tiles .tile {
+  gap: 0.5rem;
+  min-height: 6.2rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.pillar-tiles .icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--holo);
+}
+
+/* The rank ladder, where the game shows the body scan */
+.ladder {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: 0.6rem;
+}
+
+.ladder::before {
+  content: '';
+  position: absolute;
+  top: 1.6rem;
+  bottom: 1.6rem;
+  left: calc(0.8rem + 0.4rem + 4rem + 0.35rem);
+  width: 1px;
+  background: linear-gradient(var(--info-border) 60%, var(--holo-line) 66%);
+}
+
+.rung {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem 0.7rem 1fr;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.4rem;
+  border-radius: 0.3rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.rung:hover {
+  background: rgba(184, 34, 76, 0.16);
+}
+
+.rung__rank {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-align: right;
+  color: var(--holo);
+}
+
+.rung i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--brand-crimson-hover);
+  background: var(--bg-void);
+  rotate: 45deg;
+}
+
+.rung__title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rung--legion .rung__rank {
+  color: var(--info);
+}
+
+.rung--legion i {
+  border-color: var(--info);
+}
+
+/* Joining */
+.cols {
+  display: grid;
+  flex: 1;
+  gap: 1.2rem;
+  min-height: 0;
+}
+
+.cols--joining {
+  grid-template-columns: 1fr 1.5fr 1.1fr;
+}
+
+.standard {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  border-top: 2px solid var(--brand-crimson-hover);
+}
+
+.standard--legion {
+  border-top-color: var(--info);
+}
+
+.standard h3 {
+  font-size: 1.15rem;
+}
+
+.standard ul {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.1rem;
+  list-style: square;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.steps {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.1rem 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border-left: 2px solid var(--holo-line);
+  border-radius: 0.3rem;
+  background: var(--glass-tile);
+}
+
+.steps__n {
+  grid-row: span 2;
+  font-family: var(--font-mono);
+  color: var(--holo);
+}
+
+.steps h3 {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+}
+
+.steps p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Path */
+.disciplines {
+  flex: none;
+  max-height: 46%;
+}
+
+.tiles-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.7rem;
+}
+
+.tiles-4 .tile {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  justify-items: start;
+}
+
+.tiles-4 h3 {
+  font-size: 1.2rem;
+  text-transform: uppercase;
+}
+
+.tiles-4 p,
+.disciplines .muted {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+/* Operations */
+.pair--panels {
+  flex: none;
+  gap: 1rem;
+}
+
+/* Book of Blood player (the markup comes from EncounterPlayer) */
+.player {
+  position: relative;
+  background: #000;
+}
+
+.player__media,
+.player__poster,
+.player__poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player__poster {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.player__poster img {
+  object-fit: cover;
+  filter: brightness(0.6);
+  transition: filter 0.3s;
+}
+
+.player__poster:hover img {
+  filter: brightness(0.8);
+}
+
+.player__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5rem;
+  height: 5rem;
+  translate: -50% -50%;
+  background: linear-gradient(135deg, var(--brand-crimson), var(--brand-crimson-vivid));
+  clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 1rem 100%, 0 calc(100% - 1rem));
+}
+
+.player__play::after {
+  content: '';
+  position: absolute;
+  inset: 32% 30% 32% 38%;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.player__hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 1.1rem;
+  display: grid;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.player__hint small {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #c9ccd3;
+}
+
+/* Manual */
+.levels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.levels span {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.levels b {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--holo);
+}
+
+/* Support: one centred card */
+.solo {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+.solo > .panel {
+  width: min(40rem, 100%);
+}
+
+.solo__body {
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem 1.6rem 2.2rem;
+  text-align: center;
+}
+
+.solo__icon {
+  width: 4.5rem;
+  height: 4.5rem;
+  color: var(--holo);
+  filter: drop-shadow(0 0 0.9rem var(--holo-glow));
+}
+
+.solo h1 {
+  font-size: 2rem;
+  text-transform: uppercase;
+}
+
+.solo p {
+  color: var(--text-secondary);
+}
+
+.solo .actions {
+  justify-content: center;
+}
+
+/* Members */
+.members {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  max-width: 74rem;
+  min-height: 0;
+  margin-inline: auto;
+}
+
+.members > .panel {
+  flex: 1;
+}
+
+.members__body {
+  gap: 1rem;
+  padding: 1.4rem;
+}
+
+.members .page-header {
+  margin-bottom: 0.4rem;
+}
+
+.gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+  border-color: var(--holo-line);
+}
+
+.gate > .icon {
+  width: 1.9rem;
+  height: 1.9rem;
+  color: var(--holo);
+}
+
+.gate > div {
+  flex: 1 1 20rem;
+}
+
+.gate h2 {
+  margin-bottom: 0.2rem;
+  font-size: 1.35rem;
+}
+
+.gate p {
+  color: var(--text-secondary);
+}
+
+.modules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+}
+
+.module {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 10rem;
+}
+
+.module--wide {
+  grid-column: 1 / -1;
+  min-height: 8rem;
+}
+
+.module h3 {
+  margin-top: auto;
+  font-size: 1.35rem;
+}
+
+.module p {
+  max-width: 60ch;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewer__sigil {
+    animation: hover 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes hover {
+  to {
+    transform: translateY(-3%);
+  }
+}
+
+/* Short desktop screens (a 768px-tall laptop): tighten the left column so it still fits. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .home__col {
+    gap: 0.7rem;
+  }
+
+  .recruit {
+    padding-block: 0.6rem;
+  }
+
+  .rows li {
+    padding-block: 0.3rem;
+  }
+
+  .home .readout {
+    min-height: 4rem;
+  }
+
+  .home .panel__note {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .home,
+  .cols {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    perspective: none;
+  }
+
+  .home__col--l,
+  .home__col--r {
+    transform: none;
+  }
+
+  /* Lead with the org panel, then recruitment. */
+  .home__col--c {
+    order: -1;
+  }
+
+  .panel__body.org {
+    grid-template-columns: 1fr;
+  }
+
+  .org__stats {
+    grid-template-columns: 1fr 1fr;
+    order: 1;
+  }
+
+  .viewer {
+    min-height: 19rem;
+  }
+
+  .viewer__sigil {
+    right: 50%;
+    translate: 50% 0;
+    opacity: 0.3;
+  }
+
+  .viewer::before,
+  .viewer::after {
+    display: none;
+  }
+
+  .viewer__text {
+    max-width: none;
+  }
+
+  .pillar-tiles,
+  .tiles-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ladder {
+    gap: 0.3rem;
+  }
+
+  .disciplines {
+    max-height: none;
+  }
+
+  .pair--panels,
+  .pair--top,
+  .modules {
+    grid-template-columns: 1fr;
+  }
+
+  .screen {
+    width: 100%;
+  }
+
+  .members {
+    display: block;
+  }
+}
