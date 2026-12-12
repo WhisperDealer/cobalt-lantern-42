@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { APPS, COPY, MEDIA, ORG } from '../../data/org.js';
 import { Icon } from './icons.jsx';
+import Rays from './Rays.jsx';
 import { play, preload, setSound, soundOn } from './sound.js';
 import '../../styles/mobiglas.css';
 import '../../styles/apps.css';
@@ -133,6 +134,8 @@ export default function MobiGlas() {
         {!waiting && <Outlet />}
         <p className="mg__legal mg__legal--inline">{COPY.legal}</p>
       </main>
+
+      <Rays show={!waiting} watch={pathname + phase} />
 
       {phase === 'space' && (
         <button type="button" className="mg__hint">

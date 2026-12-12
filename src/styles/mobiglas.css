@@ -129,7 +129,9 @@
   width: min(120vw, 110rem);
   height: 62vh;
   translate: -50% 0;
-  background: linear-gradient(to top, rgba(251, 113, 133, 0.22), rgba(251, 113, 133, 0.03) 70%, transparent);
+  /* Faint: on wide screens the beams to the panels (.mg__rays) are the projection, and this is the haze
+     around them. On narrow screens, where there are no beams, it is all there is. */
+  background: linear-gradient(to top, rgba(251, 113, 133, 0.12), rgba(251, 113, 133, 0.02) 70%, transparent);
   clip-path: polygon(50% 100%, 0 0, 100% 0);
   pointer-events: none;
   transition: opacity 0.9s 0.3s;
@@ -138,6 +140,28 @@
 .mg--space .mg__cone,
 .mg--arm .mg__cone {
   opacity: 0;
+}
+
+/* The beams from the emitter to each panel's header (drawn by Rays.jsx), laid over the app as light. */
+.mg__rays {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  /* Soft-edged, like light in haze. The blur only costs anything while the beams are moving. */
+  filter: blur(0.55rem);
+}
+
+.mg__rays polygon {
+  fill: url(#mg-ray);
+}
+
+.mg__rays line {
+  stroke: rgba(251, 113, 133, 0.16);
+  stroke-width: 3;
 }
 
 .mg__hint {
@@ -710,8 +734,9 @@
     padding-bottom: 1.2rem;
   }
 
-  /* The arm would sit on top of the scrolling text. */
-  .mg__arm {
+  /* The arm would sit on top of the scrolling text, and the beams come from it. */
+  .mg__arm,
+  .mg__rays {
     display: none;
   }
 
