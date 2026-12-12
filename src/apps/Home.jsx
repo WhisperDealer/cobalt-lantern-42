@@ -7,6 +7,30 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
 const fact = (label) => ORG.facts.find((f) => f.label === label);
 const PILLAR_ICONS = ['target', 'trend', 'users', 'mask'];
 
+// The sigil as a hologram turning on a projection ring, like an item in the game's mobiGlas. It is the
+// flat mark stacked a few times along its depth: the two outer copies are the lit faces and the ones
+// between them make the edge. Keep the count small; each copy is its own layer.
+const SLICES = 9;
+
+function Sigil() {
+  return (
+    <div className="holo viewer__sigil" aria-hidden="true">
+      <div className="holo__spin">
+        {Array.from({ length: SLICES }, (_, i) => (
+          <img
+            key={i}
+            src={`${MEDIA}mark.webp`}
+            alt=""
+            className={i === 0 || i === SLICES - 1 ? 'is-face' : undefined}
+            style={{ '--z': i / (SLICES - 1) - 0.5 }}
+          />
+        ))}
+      </div>
+      <span className="holo__ring" />
+    </div>
+  );
+}
+
 // The dashboard, laid out like the game's Home app: three columns of summary panels, each with an
 // arrow that opens the app it summarises. The outer columns lean in toward the viewer.
 export default function Home() {
@@ -66,7 +90,7 @@ export default function Home() {
             ))}
           </div>
           <div className="tile viewer">
-            <img src={`${MEDIA}mark.webp`} alt="" width="600" height="858" className="viewer__sigil" />
+            <Sigil />
             <div className="viewer__text">
               <h1>
                 <span className="sr-only">{ORG.name}: </span>

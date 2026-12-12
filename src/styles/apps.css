@@ -208,7 +208,7 @@
   gap: 0.7rem;
 }
 
-/* Where the game shows the ship hologram: the sigil over two tilted plates. */
+/* Where the game shows the ship hologram: the sigil, turning. */
 .viewer {
   position: relative;
   display: flex;
@@ -217,31 +217,58 @@
   overflow: hidden;
 }
 
-.viewer::before,
-.viewer::after {
-  content: '';
-  position: absolute;
-  top: 22%;
-  right: 4%;
-  width: 46%;
-  height: 56%;
-  background: rgba(255, 255, 255, 0.035);
-  rotate: -14deg;
-}
-
-.viewer::after {
-  right: 14%;
-  rotate: 9deg;
-}
-
 .viewer__sigil {
   position: absolute;
-  top: 9%;
-  right: 12%;
+  top: 6%;
+  right: 11%;
   z-index: 1;
-  width: auto;
-  height: 82%;
-  filter: drop-shadow(0 0 1.4rem var(--holo-glow));
+  height: 88%;
+  aspect-ratio: 600 / 940;
+}
+
+/* The hologram. The glow, the scanlines and the flicker are on this outer box, which does not turn, so
+   the scanlines stay level like projected light while the sigil spins inside it. */
+.holo {
+  perspective: 70rem;
+  filter: drop-shadow(0 0 1.1rem var(--holo-glow)) brightness(1.15);
+  mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0, 0, 0, 0.5) 2px 3px);
+  mix-blend-mode: screen;
+  opacity: 0.92;
+}
+
+.holo__spin {
+  position: absolute;
+  inset: 0 0 9% 0;
+  transform: rotateY(-24deg);
+  transform-style: preserve-3d;
+}
+
+.holo__spin img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* The copies between the faces are the edge, in shadow. */
+  filter: brightness(0.55);
+  transform: translateZ(calc(var(--z) * 1.3rem));
+}
+
+.holo__spin img.is-face {
+  filter: none;
+}
+
+/* The ring of light the item stands over */
+.holo__ring {
+  position: absolute;
+  right: 12%;
+  bottom: 0;
+  left: 12%;
+  height: 9%;
+  border: 1px solid var(--holo);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(251, 113, 133, 0.45), transparent 68%);
+  box-shadow: 0 0 1.2rem var(--holo-glow);
 }
 
 .viewer__text {
@@ -686,14 +713,41 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .viewer__sigil {
-    animation: hover 7s ease-in-out infinite alternate;
+  .holo {
+    animation: holo-flicker 7s steps(1) infinite;
+  }
+
+  .holo__spin {
+    animation: holo-spin 16s linear infinite;
   }
 }
 
-@keyframes hover {
+@keyframes holo-spin {
+  from {
+    transform: rotateY(0);
+  }
   to {
-    transform: translateY(-3%);
+    transform: rotateY(360deg);
+  }
+}
+
+/* Now and then the projection dips for an instant. */
+@keyframes holo-flicker {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  41% {
+    opacity: 0.6;
+  }
+  42% {
+    opacity: 0.92;
+  }
+  78% {
+    opacity: 0.75;
+  }
+  79.5% {
+    opacity: 0.92;
   }
 }
 
@@ -752,15 +806,12 @@
     min-height: 19rem;
   }
 
+  /* Behind the text here, so dimmer, and without the flicker (which sets the opacity). */
   .viewer__sigil {
     right: 50%;
     translate: 50% 0;
     opacity: 0.3;
-  }
-
-  .viewer::before,
-  .viewer::after {
-    display: none;
+    animation: none;
   }
 
   .viewer__text {

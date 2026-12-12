@@ -61,6 +61,7 @@ Kept cheap on purpose (an earlier 3D sigil made of many stacked layers lagged ba
 
 - Only `opacity` and `transform` animate, all in CSS keyframes and transitions driven by the shell's phase class (`mg--space`, `mg--arm`, `mg--opening`, `mg--open`). There is no `backdrop-filter`.
 - Each `Panel` flickers in with a stagger set by its `i` prop; the app viewport is keyed by path, so this replays when an app opens.
+- The sigil on Home is a spinning hologram (`Sigil` in `Home.jsx`, `.holo` in `apps.css`): the flat mark stacked nine times along its depth inside one rotating box. Nine is deliberate; do not raise it much. The scanlines, glow and flicker sit on the outer box, which does not turn.
 - The only 3D is a small `rotateY` on Home's outer columns and on `ListReader`'s list.
 - The background is two layers, the nebula and the blurred cloud copy blended over it. Each drifts slowly on its own keyframes and shifts against the pointer by a different amount (the `--px` / `--py` variables `MobiGlas.jsx` sets on `.mg__space`), which gives the depth.
 - Reduced motion turns all of it off: no opening, no flicker, no background drift.
