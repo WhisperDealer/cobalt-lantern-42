@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import Nav, { LockIcon } from '../components/Nav.jsx';
 import { EncounterPlayer, LoopVideo, Reveal } from '../components/media.jsx';
+import { ease, ramp, reducedMotion, useScrollScene } from '../components/scroll.js';
 import {
   DISCIPLINES,
   DISTINCTION,
@@ -33,13 +34,89 @@ function SectionHead({ index, label, title, children }) {
   );
 }
 
+// The sigil art (mark.webp) and its filled silhouette (mark-mask.png) are 600 × 858. The portal zooms
+// in on the widest solid part of the V: its centre as fractions of the art's width and height, and
+// the radius of the largest circle that fits there, as a fraction of the width.
+const MARK = { w: 600, ratio: 858 / 600, cx: 0.5, cy: 0.629, radius: 0.215 };
+
+// The opening scene. The hero is a tall section whose view (.hero__pin) sticks while the page scrolls
+// through it. At the top the crimson sigil sits in the middle of the screen; scrolling fades it to show
+// the gameplay loop through its silhouette, the silhouette grows until the V covers the screen, and then
+// the headline and the rest fade in. Reduced motion skips all of it and shows the finished hero.
 function Hero() {
+  const [portal, setPortal] = useState(false);
+  const section = useRef(null);
+  const view = useRef(null);
+  const art = useRef(null);
+  const inner = useRef(null);
+  const facts = useRef(null);
+  const cue = useRef(null);
+
+  useLayoutEffect(() => setPortal(!reducedMotion()), []);
+
+  const update = useCallback((t) => {
+    const W = innerWidth;
+    const H = view.current.parentElement.offsetHeight;
+    // At rest the sigil is centred and about half the screen tall; the zoom holds the middle of the V still.
+    const w0 = Math.min((H * 0.5) / MARK.ratio, W * 0.62);
+    const ax = W / 2;
+    const ay = H / 2 + (MARK.cy - 0.5) * w0 * MARK.ratio;
+    const w1 = Math.hypot(ax, Math.max(ay, H - ay)) / MARK.radius;
+    const open = ease(ramp(t, 0.06, 0.52));
+    const w = w0 * (w1 / w0) ** open;
+    const x = ax - MARK.cx * w;
+    const y = ay - MARK.cy * w * MARK.ratio;
+
+    const v = view.current.style;
+    if (open < 1) {
+      v.maskSize = `${w}px ${w * MARK.ratio}px`;
+      v.maskPosition = `${x}px ${y}px`;
+      v.maskImage = '';
+    } else {
+      v.maskImage = 'none';
+    }
+    const a = art.current.style;
+    const solid = 1 - ease(ramp(t, 0.02, 0.2));
+    a.opacity = solid;
+    // Once faded, skip painting it (its glow is costly at large sizes).
+    a.visibility = solid > 0 ? '' : 'hidden';
+    a.transform = `translate(${x}px, ${y}px) scale(${w / MARK.w})`;
+
+    const show = ease(ramp(t, 0.5, 0.74));
+    for (const el of [inner.current, facts.current]) {
+      el.style.opacity = show;
+      el.style.transform = `translateY(${(1 - show) * 28}px)`;
+      // Not clickable while invisible.
+      el.style.visibility = show > 0 ? 'visible' : 'hidden';
+    }
+    cue.current.style.opacity = 1 - ramp(t, 0, 0.08);
+  }, []);
+
+  useScrollScene(section, update, portal);
+
   return (
-    <section id="top" className="hero">
-      <LoopVideo name="loop" className="hero__video" />
-      <div className="hero__shade" aria-hidden="true" />
-      <img src={`${MEDIA}mark.webp`} alt="" className="hero__sigil" width="600" height="858" aria-hidden="true" />
-      <div className="hero__inner wrap">
+    <section
+      id="top"
+      ref={section}
+      className={`hero${portal ? ' hero--portal' : ''}`}
+      style={{ '--mask': `url(${MEDIA}mark-mask.png)` }}
+    >
+      <div className="hero__pin">
+        <div ref={view} className="hero__view">
+          <LoopVideo name="loop" className="hero__video" />
+          <div className="hero__shade" aria-hidden="true" />
+        </div>
+        {portal ? (
+          <img ref={art} src={`${MEDIA}mark.webp`} alt="" className="hero__art" width="600" height="858" aria-hidden="true" />
+        ) : (
+          <img src={`${MEDIA}mark.webp`} alt="" className="hero__sigil" width="600" height="858" aria-hidden="true" />
+        )}
+        {portal && (
+          <span ref={cue} className="hero__cue" aria-hidden="true">
+            Scroll
+          </span>
+        )}
+        <div ref={inner} className="hero__inner wrap">
         <span className="eyebrow hero__eyebrow">
           <i className="beacon" aria-hidden="true" />
           Recruiting · Star Citizen PvP org · [{ORG.sid}]
@@ -58,82 +135,89 @@ function Hero() {
           </a>
         </div>
       </div>
-      <dl className="hero__facts wrap">
-        {ORG.facts.map((f) => (
-          <div key={f.label}>
-            <dt>{f.label}</dt>
-            <dd>{f.value}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl ref={facts} className="hero__facts wrap">
+          {ORG.facts.map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }
 
-// The pillars cycle on their own while the section is on screen. The progress bar's CSS animation
-// is the timer: when it ends, the next pillar becomes active. Scrolling away, hovering or focusing the
-// list pauses it (CSS, in landing.css), and choosing a pillar stops the cycle for good. Reduced motion turns the bar, and so the cycle, off.
+// The pillars are a pinned scene: the list and the screen stick while the page scrolls through
+// .pillars-scene, and each quarter of that run is one pillar. The bar under the active pillar fills
+// with the scroll (--seg). Choosing a pillar scrolls to its quarter. Reduced motion drops the pin and
+// the pillars switch on hover, focus or click instead.
 function About() {
   const [active, setActive] = useState(0);
-  const [inView, setInView] = useState(false);
-  const [chosen, setChosen] = useState(false);
-  const ref = useRef(null);
+  const [pinned, setPinned] = useState(false);
+  const scene = useRef(null);
 
-  useEffect(() => {
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.35 });
-    io.observe(ref.current);
-    return () => io.disconnect();
+  useLayoutEffect(() => setPinned(!reducedMotion()), []);
+
+  const update = useCallback((t) => {
+    const n = PILLARS.length;
+    const i = Math.min(n - 1, Math.floor(t * n));
+    setActive(i);
+    scene.current.style.setProperty('--seg', i === n - 1 ? Math.min(1, (t * n - i) * 1.25) : t * n - i);
   }, []);
 
+  useScrollScene(scene, update, pinned);
+
   const choose = (i) => {
-    setActive(i);
-    setChosen(true);
+    if (!pinned) return setActive(i);
+    const el = scene.current;
+    const span = el.offsetHeight - el.firstElementChild.offsetHeight;
+    const top = el.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + span * ((i + 0.1) / PILLARS.length), behavior: 'smooth' });
   };
 
   return (
-    <section id="about" className="section wrap">
+    <section id="about" className="section wrap doctrine">
       <SectionHead index="01" label="Doctrine" title="What we stand for">
         We fight hard targets and well-defended objectives, and we use whatever works to win. No roleplay here, and
         full respect for those who do.
       </SectionHead>
-      <Reveal className={`pillars${inView ? '' : ' is-held'}`}>
-        <ol ref={ref} className="pillars__list">
-          {PILLARS.map((p, i) => (
-            <li key={p.title}>
-              <button
-                type="button"
-                className={`pillar${active === i ? ' is-active' : ''}`}
-                aria-pressed={active === i}
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onClick={() => choose(i)}
-              >
-                <span className="pillar__n">0{i + 1}</span>
-                <span className="pillar__body">
-                  <strong>{p.title}</strong>
-                  <span>{p.text}</span>
-                </span>
-                {active === i && !chosen && (
-                  <span
-                    className="pillar__timer"
-                    aria-hidden="true"
-                    onAnimationEnd={() => setActive((i + 1) % PILLARS.length)}
-                  />
-                )}
-              </button>
-            </li>
-          ))}
-        </ol>
-        <div className="pillars__screen frame">
-          {PILLARS.map((p, i) => (
-            <LoopVideo key={p.clip} name={p.clip} active={active === i} className={active === i ? 'is-active' : ''} />
-          ))}
-          <span className="pillars__caption">
-            <i className="beacon" aria-hidden="true" />
-            {PILLARS[active].caption}
-          </span>
+      <div ref={scene} className={`pillars-scene${pinned ? ' is-pinned' : ''}`}>
+        <div className="pillars-scene__pin">
+          <Reveal className="pillars">
+            <ol className="pillars__list">
+              {PILLARS.map((p, i) => (
+                <li key={p.title}>
+                  <button
+                    type="button"
+                    className={`pillar${active === i ? ' is-active' : ''}`}
+                    aria-pressed={active === i}
+                    onMouseEnter={pinned ? undefined : () => setActive(i)}
+                    onFocus={pinned ? undefined : () => setActive(i)}
+                    onClick={() => choose(i)}
+                  >
+                    <span className="pillar__n">0{i + 1}</span>
+                    <span className="pillar__body">
+                      <strong>{p.title}</strong>
+                      <span>{p.text}</span>
+                    </span>
+                    {pinned && active === i && <span className="pillar__timer" aria-hidden="true" />}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div className="pillars__screen frame">
+              {PILLARS.map((p, i) => (
+                <LoopVideo key={p.clip} name={p.clip} active={active === i} className={active === i ? 'is-active' : ''} />
+              ))}
+              <span className="pillars__caption">
+                <i className="beacon" aria-hidden="true" />
+                {PILLARS[active].caption}
+              </span>
+            </div>
+          </Reveal>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }
@@ -500,7 +584,7 @@ export default function Landing() {
   return (
     <>
       <Nav />
-      <main>
+      <main className="landing">
         <Hero />
         <About />
         <Recruit />

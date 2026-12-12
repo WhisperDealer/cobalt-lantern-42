@@ -127,13 +127,113 @@
   }
 }
 
+/* Clips the scroll reveals that slide in from the side, so they never widen the page. clip, unlike
+   hidden, makes no scroll container, so the sticky scenes inside still stick. */
+.landing {
+  overflow-x: clip;
+}
+
 /* ---------- Hero ---------- */
 .hero {
+  position: relative;
+}
+
+.hero__pin {
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: max(100svh, 680px);
   overflow: clip;
+}
+
+.hero__view {
+  position: absolute;
+  inset: 0;
+}
+
+/* The portal: a tall run for the pin to stick over (see Hero in Landing.jsx) */
+.hero--portal {
+  height: 280svh;
+}
+
+.hero--portal .hero__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 0;
+}
+
+.hero--portal .hero__view {
+  mask-image: var(--mask);
+  mask-repeat: no-repeat;
+}
+
+.hero--portal .hero__inner,
+.hero--portal .hero__facts {
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+.hero--portal .hero__inner > *,
+.hero--portal .hero__facts {
+  animation: none;
+}
+
+.hero__art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 600px;
+  max-width: none;
+  height: auto;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 0 40px rgba(184, 34, 76, 0.6));
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.hero__cue {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  translate: -50% 0;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.hero__cue::after {
+  content: '';
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(var(--brand-crimson-hover), transparent);
+  animation: cue 1.8s ease-in-out infinite;
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
 }
 
 .hero__video {
@@ -396,7 +496,25 @@
   color: var(--text-primary);
 }
 
-/* Auto-advance timer: a bar along the active pillar's bottom edge. Its animation end advances the cycle. */
+/* The pinned scene: the pin sticks under the nav while the page scrolls through the run (see About in
+   Landing.jsx); a quarter of the run per pillar. */
+.pillars-scene.is-pinned {
+  height: 380svh;
+}
+
+.pillars-scene.is-pinned .pillars-scene__pin {
+  position: sticky;
+  top: var(--nav-h);
+  display: flex;
+  align-items: center;
+  height: calc(100svh - var(--nav-h));
+}
+
+.pillars-scene__pin > .pillars {
+  width: 100%;
+}
+
+/* A bar along the active pillar's bottom edge, filling as the page scrolls through its quarter */
 .pillar__timer {
   position: absolute;
   left: 0;
@@ -405,22 +523,7 @@
   height: 2px;
   background: var(--brand-crimson-hover);
   transform-origin: left;
-  animation: pillar-timer 7s linear forwards;
-}
-
-.pillars.is-held .pillar__timer,
-.pillars__list:hover .pillar__timer,
-.pillars__list:focus-within .pillar__timer {
-  animation-play-state: paused;
-}
-
-@keyframes pillar-timer {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+  transform: scaleX(var(--seg, 0));
 }
 
 .pillars__screen {
@@ -597,8 +700,8 @@
     grid-template-columns: 1fr;
   }
 
-  /* Stacked: the screen sticks under the nav while the list scrolls beneath it, so a tapped pillar's
-     clip is always in view. Only the active pillar shows its text, which keeps the list short. */
+  /* Stacked: the screen above the list. Only the active pillar shows its text, which keeps the
+     whole scene inside one screen while it is pinned. */
   .pillars {
     align-items: start;
     gap: 0;
@@ -606,11 +709,7 @@
 
   .pillars__screen {
     order: -1;
-    position: sticky;
-    top: var(--nav-h);
-    z-index: 3;
     margin-bottom: 8px;
-    box-shadow: 0 12px 24px rgba(8, 9, 12, 0.9);
   }
 
   .pillar {
@@ -794,28 +893,6 @@
   background-size: 0 0;
 }
 
-/* Track fill: when the section scrolls in, each segment draws after the one before it,
-   blue through the Legion and crimson from Squire on. */
-.pathway .step__node {
-  background-size: 0 1px;
-  transition: background-size 0.28s linear calc(var(--i) * 0.28s);
-}
-
-.pathway.is-in .step:not(:last-child) .step__node {
-  background-size: 100% 1px;
-}
-
-.pathway .step__node::before {
-  opacity: 0;
-  scale: 0.3;
-  transition: opacity 0.25s calc(var(--i) * 0.28s), scale 0.35s var(--ease) calc(var(--i) * 0.28s), background-color 0.2s;
-}
-
-.pathway.is-in .step__node::before {
-  opacity: 1;
-  scale: 1;
-}
-
 .step h3 {
   margin-bottom: 8px;
   font-size: 1.375rem;
@@ -870,14 +947,6 @@
 
   .step-detail--panel {
     display: none;
-  }
-
-  .pathway .step__node {
-    background-size: 1px 0;
-  }
-
-  .pathway.is-in .step:not(:last-child) .step__node {
-    background-size: 1px 100%;
   }
 }
 
@@ -1514,13 +1583,244 @@
     animation: none;
   }
 
-  .pathway .step__node,
-  .pathway .step__node::before {
-    transition: none;
+  .hero__cue::after {
+    animation: none;
   }
+}
 
-  /* No timer animation means no animationend, so the pillars stay put. */
-  .pillar__timer {
-    display: none;
+/* ---------- Scroll-driven reveals ----------
+   Tied to the scroll position with CSS scroll timelines, so the browser runs them without any script.
+   Each element plays as it travels into view and reverses when scrolled back. Browsers without scroll
+   timelines keep the plain fade-in from .reveal (base.css); reduced motion gets neither. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+      animation: sr-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    /* Wrappers whose children animate one by one instead */
+    .reveal.head,
+    .reveal.want__list,
+    .reveal.disciplines,
+    .reveal.ops__types,
+    .reveal.ops__side,
+    .reveal.faq,
+    .reveal.joining,
+    .reveal.pathway,
+    .reveal.book,
+    .reveal.enlist__inner {
+      animation: none;
+    }
+
+    .head > *,
+    .want__list li,
+    .disciplines li,
+    .ops__types li,
+    .ops__side > *,
+    .joining > :not(ol),
+    .joining__steps li,
+    .book__list li,
+    .faq details,
+    .step-detail--panel,
+    .enlist__inner > :not(.enlist__mark) {
+      animation: sr-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+
+    /* Section titles wipe up out of a line */
+    .head h2 {
+      animation-name: sr-wipe;
+      animation-range: entry 10% cover 32%;
+    }
+
+    .head__lead {
+      animation-range: entry 20% cover 38%;
+    }
+
+    /* Items side by side in a row arrive one after another */
+    :is(.want__list, .joining__steps, .disciplines, .ops__side) > :nth-child(2) {
+      animation-range: entry 8% cover 30%;
+    }
+
+    :is(.want__list, .joining__steps, .disciplines, .ops__side) > :nth-child(3) {
+      animation-range: entry 16% cover 34%;
+    }
+
+    :is(.want__list, .joining__steps, .disciplines, .ops__side) > :nth-child(4) {
+      animation-range: entry 24% cover 38%;
+    }
+
+    /* The two standards cards slide in from either side */
+    .standard--legion {
+      animation-name: sr-from-left;
+    }
+
+    .standard--knight {
+      animation-name: sr-from-right;
+    }
+
+    /* The Book of Blood player opens out of a letterbox */
+    .book__player {
+      animation: sr-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+
+    .book__list li {
+      animation-name: sr-from-right;
+    }
+
+    .book__list li:nth-child(2) {
+      animation-range: entry 8% cover 30%;
+    }
+
+    .book__list li:nth-child(3) {
+      animation-range: entry 16% cover 34%;
+    }
+
+    /* The closing sigil rises and grows as the last section scrolls in */
+    .enlist__mark {
+      animation: sr-mark linear both;
+      animation-timeline: view();
+      /* Done once it is fully on screen: the page ends before it could scroll much further */
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* The progression track draws itself as it crosses the screen: segment by segment along the
+       row on wide screens (one timeline for the whole track), step by step down the column below
+       1100px (one timeline per step). */
+    .path {
+      view-timeline: --track block;
+    }
+
+    .step:not(:last-child) .step__node {
+      animation: track-x linear both;
+      animation-timeline: --track;
+      animation-range: cover calc(22% + var(--i) * 4%) cover calc(26% + var(--i) * 4%);
+    }
+
+    .step__node::before,
+    .step__rank,
+    .step h3,
+    .step > p,
+    .step__stop {
+      animation: track-rise linear both;
+      animation-timeline: --track;
+      animation-range: cover calc(20% + var(--i) * 4%) cover calc(26% + var(--i) * 4%);
+    }
+
+    .step__node::before {
+      animation-name: track-pop;
+    }
+
+    @media (max-width: 1100px) {
+      .step {
+        view-timeline: --step block;
+      }
+
+      .step:not(:last-child) .step__node {
+        animation-name: track-y;
+        animation-timeline: --step;
+        animation-range: cover 35% cover 70%;
+      }
+
+      .step__node::before,
+      .step__rank,
+      .step h3,
+      .step > p,
+      .step__stop {
+        animation-timeline: --step;
+        animation-range: entry 20% cover 40%;
+      }
+    }
+  }
+}
+
+@keyframes sr-rise {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+  }
+}
+
+@keyframes sr-wipe {
+  from {
+    opacity: 0;
+    translate: 0 0.35em;
+    clip-path: inset(0 -10% 100% -10%);
+  }
+  to {
+    clip-path: inset(-20% -10% -20% -10%);
+  }
+}
+
+@keyframes sr-from-left {
+  from {
+    opacity: 0;
+    translate: -64px 0;
+  }
+}
+
+@keyframes sr-from-right {
+  from {
+    opacity: 0;
+    translate: 64px 0;
+  }
+}
+
+@keyframes sr-open {
+  from {
+    opacity: 0.2;
+    scale: 0.92;
+    clip-path: inset(38% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes sr-mark {
+  from {
+    opacity: 0;
+    scale: 0.55;
+    translate: 0 120px;
+  }
+}
+
+@keyframes track-x {
+  from {
+    background-size: 0 1px;
+  }
+  to {
+    background-size: 100% 1px;
+  }
+}
+
+@keyframes track-y {
+  from {
+    background-size: 1px 0;
+  }
+  to {
+    background-size: 1px 100%;
+  }
+}
+
+@keyframes track-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes track-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
   }
 }

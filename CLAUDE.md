@@ -39,6 +39,15 @@ Book of Blood entries (`ENCOUNTERS`) are either `youtube` (id + `start` seconds,
 
 Plain CSS, no framework. `src/styles/base.css` defines the design tokens and the shared primitives (`.btn`, `.tag`, `.card`, `.frame`, `.eyebrow`, `.reveal`, `.page-header`); `landing.css` and `members.css` are per page and imported by their page component. Fonts are self-hosted through `@fontsource` imports in `src/main.jsx`.
 
+### Scroll effects
+
+The landing page's motion is tied to the scroll position, modelled on the scroll scenes of zenematics.com. Two mechanisms, both chosen to stay cheap (an earlier 3D sigil made of many stacked layers lagged badly, so avoid effects that put dozens of elements on their own compositing layer):
+
+- **Pinned scenes** (the hero's sigil portal, the Doctrine pillars) use `useScrollScene` in `src/components/scroll.js`: a tall section whose first child is `position: sticky`, and an `update(t)` callback that gets the progress through it. It runs once per frame at most, only while the scene is near the screen, and should only write transforms, opacity, CSS variables or a mask.
+- **Everything else** uses CSS scroll-driven animations (`animation-timeline: view()` and named `view-timeline`s), in the block at the end of `landing.css`. They sit inside `@supports (animation-timeline: view())`; other browsers fall back to the `.reveal` fade-in from `base.css`.
+
+Reduced motion turns all of it off: the scenes render unpinned and static, and the CSS animations are inside `prefers-reduced-motion: no-preference`.
+
 ## Brand rules
 
 `arch-docs/branding/BLIGHTVEIL_BRANDING.md` is the source of truth for the visual identity; the tokens in `base.css` are copied from it. The rules that are easy to break:
