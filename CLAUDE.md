@@ -22,8 +22,9 @@ React 19 + Vite single-page app, plain JavaScript (no TypeScript), routed with R
 
 The whole site is a recreation of Star Citizen's mobiGlas (the in-game wrist computer) in BlightVeil's colours and type. The page never scrolls: a fixed shell fills the viewport, and each page is an "app" opened from the dock at the bottom.
 
-- `src/components/mobiglas/MobiGlas.jsx` is the layout route: the space background, the app viewport (`<Outlet />`) and the dock. It also runs the opening. A first visit to `/` starts on empty space, then the emitter lights, the dock rises and the panels flicker in. Deep links, later visits in the same session (`sessionStorage`) and reduced motion skip straight to the open state.
+- `src/components/mobiglas/MobiGlas.jsx` is the layout route: the space background, the app viewport (`<Outlet />`) and the dock. It also runs the opening, in phases set as a class on the shell: `space` (empty space, waiting for any click, or Enter, Space or F1), `arm` (the left arm comes up), `opening` (the emitter's light fans up, the dock rises, the panels flicker in) and `open`. It plays on every load of `/`; deep links and reduced motion start `open`.
 - `src/components/mobiglas/Panel.jsx` has `Panel` (header strip, glass body, glowing bottom lip) and `ListReader` (list on the left, the selected entry in a reader on the right), which most apps are built from.
+- `src/components/mobiglas/sound.js` plays the interface sounds (`open`, `select`, `click`, `hover`). The shell triggers them by event delegation, so new buttons and links get them without any wiring. The dock has a mute button; the choice is kept in `localStorage`. Browsers block sound until the visitor has clicked or pressed a key; pressing the emitter is that first interaction.
 - `src/components/mobiglas/icons.jsx` holds the line icons. They are drawn for this site; nothing is taken from the game's files.
 - `src/apps/` has one component per app. `APPS` in `src/data/org.js` lists them in dock order with their path, dock label, title and lead; the routes in `src/main.jsx` must match it.
 
@@ -46,7 +47,7 @@ Book of Blood entries (`ENCOUNTERS`) are either `youtube` (id + `start` seconds,
 
 ### Media
 
-`public/media/` holds the sigil (`mark.webp`), the logo lockup (`logo.webp`), the space background (`space.webp` and `space-1280.webp`, one frame of the org's own gameplay capture) and gameplay clips. A looping clip is three files with one base name (`<name>.webm`, `<name>.mp4`, `<name>.webp` poster); `LoopVideo` in `src/components/media.jsx` takes that base name and only plays while on screen and `active`. The clips were copied from the BlightVeil section of zenematics.com, a sister site whose source is at `../zen-site-v1/`.
+`public/media/` holds the sigil (`mark.webp`), the logo lockup (`logo.webp`), the space background (`space.webp` and `space-1280.webp`, one frame of the org's own gameplay capture), the arm (`arm.webp`, the arm's silhouette cut from a frame of the same capture; the CSS that places it depends on where the emitter is in that image, see `.mg__arm`), a blurred copy of the background used as a drifting cloud layer (`space-clouds.webp`), the interface sounds (`sfx/*.mp3`, cut from the same gameplay capture) and gameplay clips. A looping clip is three files with one base name (`<name>.webm`, `<name>.mp4`, `<name>.webp` poster); `LoopVideo` in `src/components/media.jsx` takes that base name and only plays while on screen and `active`. The clips were copied from the BlightVeil section of zenematics.com, a sister site whose source is at `../zen-site-v1/`.
 
 ### Styles
 
@@ -58,9 +59,10 @@ Sizes are in `rem`, and the root font size follows the viewport (`html` in `base
 
 Kept cheap on purpose (an earlier 3D sigil made of many stacked layers lagged badly, so avoid effects that put dozens of elements on their own compositing layer):
 
-- Only `opacity` and `transform` animate, all in CSS keyframes and transitions driven by the shell's phase class (`mg--space`, `mg--opening`, `mg--open`). There is no `backdrop-filter`.
+- Only `opacity` and `transform` animate, all in CSS keyframes and transitions driven by the shell's phase class (`mg--space`, `mg--arm`, `mg--opening`, `mg--open`). There is no `backdrop-filter`.
 - Each `Panel` flickers in with a stagger set by its `i` prop; the app viewport is keyed by path, so this replays when an app opens.
 - The only 3D is a small `rotateY` on Home's outer columns and on `ListReader`'s list.
+- The background is two layers, the nebula and the blurred cloud copy blended over it. Each drifts slowly on its own keyframes and shifts against the pointer by a different amount (the `--px` / `--py` variables `MobiGlas.jsx` sets on `.mg__space`), which gives the depth.
 - Reduced motion turns all of it off: no opening, no flicker, no background drift.
 
 ## Brand rules
@@ -75,7 +77,7 @@ Kept cheap on purpose (an earlier 3D sigil made of many stacked layers lagged ba
 
 ## Source material
 
-`arch-docs/discord-content/` holds the raw Discord posts and org charts the site's copy is drawn from. Don't invent org facts: take them from there or from the RSI org page (https://robertsspaceindustries.com/orgs/BVL), and leave members-area modules empty rather than filling them with placeholder data.
+`arch-docs/discord-content/` holds the raw Discord posts and org charts the site's copy is drawn from. Game-derived assets (the arm, the sounds, the background) come from the org's own gameplay capture, not from AI generation: generation tools are only for cleaning up or adapting existing assets. Don't invent org facts: take them from there or from the RSI org page (https://robertsspaceindustries.com/orgs/BVL), and leave members-area modules empty rather than filling them with placeholder data.
 
 The sources disagree in places, and these are unresolved with the org:
 
